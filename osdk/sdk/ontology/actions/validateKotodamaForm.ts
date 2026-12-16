@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace validateKotodamaForm {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,14 +41,8 @@ export namespace validateKotodamaForm {
       nullable: false;
       type: 'string';
     };
-    formId: {
-      displayName: 'FormId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    formName: {
-      displayName: 'FormName';
+    formDigest: {
+      displayName: 'FormDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -56,20 +56,26 @@ export namespace validateKotodamaForm {
     isValidated: {
       displayName: 'IsValidated';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    lastValidatedAt: {
-      displayName: 'LastValidatedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
-    };
-    schemaVersion: {
-      displayName: 'SchemaVersion';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ruleCount: {
+      displayName: 'RuleCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,12 +89,20 @@ export namespace validateKotodamaForm {
       nullable: false;
       type: 'string';
     };
+    validationTimestamp: {
+      displayName: 'ValidationTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
   };
 
   /**
-   * Runs Kotodama S-form validation against a Har app artifact and updates the validation status.
+   * Runs validation checks against a Kotodama S-form specification.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -97,27 +111,29 @@ export namespace validateKotodamaForm {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly formId: ActionParam.PrimitiveType<'string'>;
-
-    readonly formName: ActionParam.PrimitiveType<'string'>;
+    readonly formDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isValidated?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isValidated: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastValidatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly schemaVersion: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly ruleCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly validationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs Kotodama S-form validation against a Har app artifact and updates the validation status.
+     * Runs validation checks against a Kotodama S-form specification.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateKotodamaForm.Params,
@@ -132,30 +148,32 @@ export namespace validateKotodamaForm {
 }
 
 /**
- * Runs Kotodama S-form validation against a Har app artifact and updates the validation status.
+ * Runs validation checks against a Kotodama S-form specification.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} formId
- * @param {ActionParam.PrimitiveType<"string">} formName
+ * @param {ActionParam.PrimitiveType<"string">} formDigest
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isValidated]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastValidatedAt]
- * @param {ActionParam.PrimitiveType<"string">} schemaVersion
+ * @param {ActionParam.PrimitiveType<"boolean">} isValidated
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [ruleCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} validationTimestamp
  */
 export interface validateKotodamaForm extends ActionDefinition<validateKotodamaForm.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateKotodamaForm';
-    description: 'Runs Kotodama S-form validation against a Har app artifact and updates the validation status.';
-    displayName: 'Validate Kotodama S-Form';
+    description: 'Runs validation checks against a Kotodama S-form specification.';
+    displayName: 'Validate Kotodama Form';
     modifiedEntities: {
       KotodamaForm: {
         created: true;

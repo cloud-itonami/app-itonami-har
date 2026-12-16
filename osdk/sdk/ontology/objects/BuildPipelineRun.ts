@@ -17,37 +17,44 @@ import type {
 
 export namespace BuildPipelineRun {
   export type PropertyKeys =
-    | 'completedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'durationSeconds'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'exitCode'
     | 'governanceStatus'
-    | 'runId'
+    | 'isSuccessful'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'runNumber'
     | 'startedAt'
-    | 'status'
-    | 'triggeredBy'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly producedArtifacts: HarAppArtifact.ObjectSet;
+    readonly artifact: HarAppArtifact.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompletedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly completedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DurationSeconds'
+     */
+    readonly durationSeconds: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -69,39 +76,39 @@ export namespace BuildPipelineRun {
     /**
      *   property status: active
      *
-     *   display name: 'ExitCode'
-     */
-    readonly exitCode: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunId'
+     *   display name: 'IsSuccessful'
      */
-    readonly runId: $PropType['string'] | undefined;
+    readonly isSuccessful: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RunNumber'
+     */
+    readonly runNumber: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'StartedAt'
      */
     readonly startedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Status'
-     */
-    readonly status: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TriggeredBy'
-     */
-    readonly triggeredBy: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +151,7 @@ export interface BuildPipelineRun extends $ObjectTypeDefinition {
     strictProps: BuildPipelineRun.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BuildPipelineRun';
-    description: 'A single execution of the shadow-cljs build process for a Har application.';
+    description: 'A single execution of the CI/CD build pipeline for the Har application.';
     displayName: 'Build Pipeline Run';
     icon: {
       type: 'blueprint';
@@ -153,13 +160,13 @@ export interface BuildPipelineRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producedArtifacts: $ObjectMetadata.Link<HarAppArtifact, true>;
+      artifact: $ObjectMetadata.Link<HarAppArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,15 +175,21 @@ export interface BuildPipelineRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompletedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DurationSeconds'
+       */
+      durationSeconds: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,39 +211,39 @@ export interface BuildPipelineRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExitCode'
-       */
-      exitCode: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunId'
+       *   display name: 'IsSuccessful'
        */
-      runId: $PropertyDef<'string', 'nullable', 'single'>;
+      isSuccessful: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RunNumber'
+       */
+      runNumber: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'StartedAt'
        */
       startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Status'
-       */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TriggeredBy'
-       */
-      triggeredBy: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

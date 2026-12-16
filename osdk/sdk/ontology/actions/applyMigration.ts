@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace applyMigration {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    affectedEntities: {
-      displayName: 'AffectedEntities';
+    affectedObjectCount: {
+      displayName: 'AffectedObjectCount';
       multiplicity: false;
       nullable: true;
       type: 'integer';
@@ -22,6 +22,12 @@ export namespace applyMigration {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,22 +59,28 @@ export namespace applyMigration {
       nullable: false;
       type: 'string';
     };
-    isReversible: {
-      displayName: 'IsReversible';
+    isApplied: {
+      displayName: 'IsApplied';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    migrationId: {
-      displayName: 'MigrationId';
+    migrationVersion: {
+      displayName: 'MigrationVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    migrationScript: {
-      displayName: 'MigrationScript';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,12 +98,14 @@ export namespace applyMigration {
   };
 
   /**
-   * Executes a migration.edn script against the target Har app artifact and records the outcome.
+   * Applies a schema or data migration to the Har ontology.
    */
   export interface Params {
-    readonly affectedEntities?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly affectedObjectCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly appliedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +117,13 @@ export namespace applyMigration {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isReversible?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isApplied: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly migrationId: ActionParam.PrimitiveType<'string'>;
+    readonly migrationVersion: ActionParam.PrimitiveType<'string'>;
 
-    readonly migrationScript: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace applyMigration {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Executes a migration.edn script against the target Har app artifact and records the outcome.
+     * Applies a schema or data migration to the Har ontology.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: applyMigration.Params,
@@ -132,29 +148,31 @@ export namespace applyMigration {
 }
 
 /**
- * Executes a migration.edn script against the target Har app artifact and records the outcome.
+ * Applies a schema or data migration to the Har ontology.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [affectedEntities]
+ * @param {ActionParam.PrimitiveType<"integer">} [affectedObjectCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} appliedAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isReversible]
- * @param {ActionParam.PrimitiveType<"string">} migrationId
- * @param {ActionParam.PrimitiveType<"string">} migrationScript
+ * @param {ActionParam.PrimitiveType<"boolean">} isApplied
+ * @param {ActionParam.PrimitiveType<"string">} migrationVersion
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface applyMigration extends ActionDefinition<applyMigration.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'applyMigration';
-    description: 'Executes a migration.edn script against the target Har app artifact and records the outcome.';
+    description: 'Applies a schema or data migration to the Har ontology.';
     displayName: 'Apply Migration';
     modifiedEntities: {
       MigrationRecord: {

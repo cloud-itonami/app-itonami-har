@@ -13,9 +13,11 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   BuildPipelineRun,
   ClojureScriptSource,
+  RepositoryAnchor,
   HarAppArtifact,
   KotodamaForm,
   MigrationRecord,
+  SekaiShushuDomain,
   ProjectManifest,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

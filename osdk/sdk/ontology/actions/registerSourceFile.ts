@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerSourceFile {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,8 +53,14 @@ export namespace registerSourceFile {
       nullable: false;
       type: 'string';
     };
-    lastModifiedAt: {
-      displayName: 'LastModifiedAt';
+    language: {
+      displayName: 'Language';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    lastModified: {
+      displayName: 'LastModified';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
@@ -56,19 +68,19 @@ export namespace registerSourceFile {
     lineCount: {
       displayName: 'LineCount';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'integer';
     };
-    namespace: {
-      displayName: 'Namespace';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    sourceId: {
-      displayName: 'SourceId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,9 +98,11 @@ export namespace registerSourceFile {
   };
 
   /**
-   * Registers a new ClojureScript source file into the ontology with parsed namespace and metadata.
+   * Registers a new ClojureScript source file into the Har ontology.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -101,13 +115,15 @@ export namespace registerSourceFile {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastModifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly language: ActionParam.PrimitiveType<'string'>;
 
-    readonly lineCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly namespace: ActionParam.PrimitiveType<'string'>;
+    readonly lineCount: ActionParam.PrimitiveType<'integer'>;
 
-    readonly sourceId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace registerSourceFile {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new ClojureScript source file into the ontology with parsed namespace and metadata.
+     * Registers a new ClojureScript source file into the Har ontology.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerSourceFile.Params,
@@ -132,29 +148,31 @@ export namespace registerSourceFile {
 }
 
 /**
- * Registers a new ClojureScript source file into the ontology with parsed namespace and metadata.
+ * Registers a new ClojureScript source file into the Har ontology.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} filePath
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModifiedAt]
- * @param {ActionParam.PrimitiveType<"integer">} [lineCount]
- * @param {ActionParam.PrimitiveType<"string">} namespace
- * @param {ActionParam.PrimitiveType<"string">} sourceId
+ * @param {ActionParam.PrimitiveType<"string">} language
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
+ * @param {ActionParam.PrimitiveType<"integer">} lineCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerSourceFile extends ActionDefinition<registerSourceFile.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerSourceFile';
-    description: 'Registers a new ClojureScript source file into the ontology with parsed namespace and metadata.';
+    description: 'Registers a new ClojureScript source file into the Har ontology.';
     displayName: 'Register Source File';
     modifiedEntities: {
       ClojureScriptSource: {

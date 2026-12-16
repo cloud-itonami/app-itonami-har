@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-har under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -90,112 +134,17 @@ export const objHarAppArtifact = defineObject({
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    artifactId: str(),
-    appSlug: str(),
-    buildVersion: str(),
-    compiledAt: ts(),
+    artifactVersion: str(),
+    buildStatus: str(),
     isDeployable: bool(),
-    bundleSizeBytes: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objBuildPipelineRun = defineObject({
-  apiName: "BuildPipelineRun",
-  displayName: "Build Pipeline Run",
-  pluralDisplayName: "Build Pipeline Runs",
-  description: "A single execution of the shadow-cljs build process for a Har application.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    runId: str(),
-    triggeredBy: str(),
-    startedAt: ts(),
-    completedAt: ts(),
-    status: str(),
-    exitCode: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKotodamaForm = defineObject({
-  apiName: "KotodamaForm",
-  displayName: "Kotodama S-Form",
-  pluralDisplayName: "Kotodama S-Forms",
-  description: "A Kotodama S-form specification governing the structure and invariants of a Har application artifact.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    formId: str(),
-    formName: str(),
-    schemaVersion: str(),
-    isValidated: bool(),
-    lastValidatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMigrationRecord = defineObject({
-  apiName: "MigrationRecord",
-  displayName: "Migration Record",
-  pluralDisplayName: "Migration Records",
-  description: "A record of a schema or data migration applied to a Har application artifact.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    migrationId: str(),
-    migrationScript: str(),
-    appliedAt: ts(),
-    isReversible: bool(),
-    affectedEntities: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objProjectManifest = defineObject({
-  apiName: "ProjectManifest",
-  displayName: "Project Manifest",
-  pluralDisplayName: "Project Manifests",
-  description: "The top-level PROJECT.jsonld manifest describing the Har application project structure and metadata.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    manifestId: str(),
-    projectName: str(),
-    waveNumber: int(),
-    category: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastBuildTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -205,75 +154,143 @@ export const objClojureScriptSource = defineObject({
   apiName: "ClojureScriptSource",
   displayName: "ClojureScript Source",
   pluralDisplayName: "ClojureScript Sources",
-  description: "A source file or module within the ClojureScript application view.",
+  description: "A source file tracked in the Har app repository used for ClojureScript compilation.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sourceId: str(),
     filePath: str(),
-    namespace: str(),
+    language: str(),
     lineCount: int(),
-    lastModifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastModified: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkProducesArtifact = defineLink({
-  apiName: "producesArtifact",
+export const objBuildPipelineRun = defineObject({
+  apiName: "BuildPipelineRun",
+  displayName: "Build Pipeline Run",
+  pluralDisplayName: "Build Pipeline Runs",
+  description: "A single execution of the CI/CD build pipeline for the Har application.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    runNumber: int(),
+    durationSeconds: dbl(),
+    isSuccessful: bool(),
+    startedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMigrationRecord = defineObject({
+  apiName: "MigrationRecord",
+  displayName: "Migration Record",
+  pluralDisplayName: "Migration Records",
+  description: "A record of a schema or data migration applied to the Har ontology.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    migrationVersion: str(),
+    isApplied: bool(),
+    appliedAt: ts(),
+    affectedObjectCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objProjectManifest = defineObject({
+  apiName: "ProjectManifest",
+  displayName: "Project Manifest",
+  pluralDisplayName: "Project Manifests",
+  description: "Top-level project metadata manifest (PROJECT.jsonld) governing the Har application.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    projectName: str(),
+    waveNumber: int(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objKotodamaForm = defineObject({
+  apiName: "KotodamaForm",
+  displayName: "Kotodama S-Form",
+  pluralDisplayName: "Kotodama S-Forms",
+  description: "A Kotodama S-form specification governing ontology admission and validation rules.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    formDigest: str(),
+    isValidated: bool(),
+    validationTimestamp: ts(),
+    ruleCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkSourceFileContributesToArtifact = defineLink({
+  apiName: "sourceFileContributesToArtifact",
   one: {
-    object: objBuildPipelineRun,
+    object: objClojureScriptSource,
     metadata: {
-      apiName: "producedArtifacts",
-      displayName: "producedArtifacts",
-      pluralDisplayName: "producedArtifacts",
+      apiName: "artifact",
+      displayName: "artifact",
+      pluralDisplayName: "artifact",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objHarAppArtifact,
-    metadata: {
-      apiName: "producingRuns",
-      displayName: "producingRuns",
-      pluralDisplayName: "producingRuns",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkGovernedByForm = defineLink({
-  apiName: "governedByForm",
-  one: {
-    object: objHarAppArtifact,
-    metadata: {
-      apiName: "governingForms",
-      displayName: "governingForms",
-      pluralDisplayName: "governingForms",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objKotodamaForm,
-    metadata: {
-      apiName: "governedArtifacts",
-      displayName: "governedArtifacts",
-      pluralDisplayName: "governedArtifacts",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkContainsSource = defineLink({
-  apiName: "containsSource",
-  one: {
     object: objHarAppArtifact,
     metadata: {
       apiName: "sourceFiles",
@@ -282,75 +299,158 @@ export const linkContainsSource = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objClojureScriptSource,
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkPipelineRunProducesArtifact = defineLink({
+  apiName: "pipelineRunProducesArtifact",
+  one: {
+    object: objBuildPipelineRun,
     metadata: {
-      apiName: "containingArtifact",
-      displayName: "containingArtifact",
-      pluralDisplayName: "containingArtifact",
+      apiName: "artifact",
+      displayName: "artifact",
+      pluralDisplayName: "artifact",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objHarAppArtifact,
+    metadata: {
+      apiName: "pipelineRuns",
+      displayName: "pipelineRuns",
+      pluralDisplayName: "pipelineRuns",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMigratedBy = defineLink({
-  apiName: "migratedBy",
+export const linkMigrationAffectsManifest = defineLink({
+  apiName: "migrationAffectsManifest",
   one: {
-    object: objHarAppArtifact,
-    metadata: {
-      apiName: "migrationRecords",
-      displayName: "migrationRecords",
-      pluralDisplayName: "migrationRecords",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objMigrationRecord,
     metadata: {
-      apiName: "migratedArtifact",
-      displayName: "migratedArtifact",
-      pluralDisplayName: "migratedArtifact",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDeclaredInManifest = defineLink({
-  apiName: "declaredInManifest",
-  one: {
-    object: objHarAppArtifact,
-    metadata: {
-      apiName: "manifestedArtifacts",
-      displayName: "manifestedArtifacts",
-      pluralDisplayName: "manifestedArtifacts",
+      apiName: "manifest",
+      displayName: "manifest",
+      pluralDisplayName: "manifest",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objProjectManifest,
     metadata: {
-      apiName: "declaringManifest",
-      displayName: "declaringManifest",
-      pluralDisplayName: "declaringManifest",
+      apiName: "migrations",
+      displayName: "migrations",
+      pluralDisplayName: "migrations",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionTriggerBuildPipeline = defineCreateObjectAction({
-  objectType: objBuildPipelineRun,
-  apiName: "trigger-build-pipeline",
-  displayName: "Trigger Build Pipeline",
-  description: "Initiates a new shadow-cljs build pipeline run for the specified Har application artifact.",
+export const linkKotodamaFormGovernsArtifact = defineLink({
+  apiName: "kotodamaFormGovernsArtifact",
+  one: {
+    object: objKotodamaForm,
+    metadata: {
+      apiName: "artifact",
+      displayName: "artifact",
+      pluralDisplayName: "artifact",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objHarAppArtifact,
+    metadata: {
+      apiName: "governingForms",
+      displayName: "governingForms",
+      pluralDisplayName: "governingForms",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkManifestContainsSourceFile = defineLink({
+  apiName: "manifestContainsSourceFile",
+  one: {
+    object: objProjectManifest,
+    metadata: {
+      apiName: "sourceFile",
+      displayName: "sourceFile",
+      pluralDisplayName: "sourceFile",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objClojureScriptSource,
+    metadata: {
+      apiName: "manifestedFiles",
+      displayName: "manifestedFiles",
+      pluralDisplayName: "manifestedFiles",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "harAppOtonamiToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "harAppOtonamiGovernedRecords",
+      displayName: "harAppOtonamiGovernedRecords",
+      pluralDisplayName: "harAppOtonamiGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objHarAppArtifact,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "harAppOtonamiToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "harAppOtonamiDomainItems",
+      displayName: "harAppOtonamiDomainItems",
+      pluralDisplayName: "harAppOtonamiDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objHarAppArtifact,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterSourceFile = defineCreateObjectAction({
+  objectType: objClojureScriptSource,
+  apiName: "register-source-file",
+  displayName: "Register Source File",
+  description: "Registers a new ClojureScript source file into the Har ontology.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    runId: reqStr(),
-    triggeredBy: reqStr(),
-    startedAt: reqTs(),
+    filePath: reqStr(),
+    language: reqStr(),
+    lineCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -359,17 +459,17 @@ export const actionTriggerBuildPipeline = defineCreateObjectAction({
   },
 });
 
-export const actionValidateKotodamaForm = defineCreateObjectAction({
-  objectType: objKotodamaForm,
-  apiName: "validate-kotodama-form",
-  displayName: "Validate Kotodama S-Form",
-  description: "Runs Kotodama S-form validation against a Har app artifact and updates the validation status.",
+export const actionTriggerBuildPipeline = defineCreateObjectAction({
+  objectType: objBuildPipelineRun,
+  apiName: "trigger-build-pipeline",
+  displayName: "Trigger Build Pipeline",
+  description: "Initiates a new CI/CD build pipeline run for the Har application.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    formId: reqStr(),
-    formName: reqStr(),
-    schemaVersion: reqStr(),
+    runNumber: reqInt(),
+    durationSeconds: reqDbl(),
+    isSuccessful: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -382,12 +482,12 @@ export const actionApplyMigration = defineCreateObjectAction({
   objectType: objMigrationRecord,
   apiName: "apply-migration",
   displayName: "Apply Migration",
-  description: "Executes a migration.edn script against the target Har app artifact and records the outcome.",
+  description: "Applies a schema or data migration to the Har ontology.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    migrationId: reqStr(),
-    migrationScript: reqStr(),
+    migrationVersion: reqStr(),
+    isApplied: reqBool(),
     appliedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -401,13 +501,13 @@ export const actionPromoteArtifact = defineCreateObjectAction({
   objectType: objHarAppArtifact,
   apiName: "promote-artifact",
   displayName: "Promote Artifact",
-  description: "Marks a Har app artifact as deployable after all Kotodama form validations and migrations have passed.",
+  description: "Promotes a built artifact to deployable status after passing all Kotodama gates.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    artifactId: reqStr(),
-    appSlug: reqStr(),
-    buildVersion: reqStr(),
+    artifactVersion: reqStr(),
+    buildStatus: reqStr(),
+    isDeployable: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -416,17 +516,17 @@ export const actionPromoteArtifact = defineCreateObjectAction({
   },
 });
 
-export const actionRegisterSourceFile = defineCreateObjectAction({
-  objectType: objClojureScriptSource,
-  apiName: "register-source-file",
-  displayName: "Register Source File",
-  description: "Registers a new ClojureScript source file into the ontology with parsed namespace and metadata.",
+export const actionValidateKotodamaForm = defineCreateObjectAction({
+  objectType: objKotodamaForm,
+  apiName: "validate-kotodama-form",
+  displayName: "Validate Kotodama Form",
+  description: "Runs validation checks against a Kotodama S-form specification.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourceId: reqStr(),
-    filePath: reqStr(),
-    namespace: reqStr(),
+    formDigest: reqStr(),
+    isValidated: reqBool(),
+    validationTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

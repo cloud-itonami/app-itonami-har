@@ -2,7 +2,7 @@
   "actionTypes": {
     "apply-migration": {
       "apiName": "apply-migration",
-      "description": "Executes a migration.edn script against the target Har app artifact and records the outcome.",
+      "description": "Applies a schema or data migration to the Har ontology.",
       "displayName": "Apply Migration",
       "operations": [
         {
@@ -11,12 +11,12 @@
         }
       ],
       "parameters": {
-        "affectedEntities": {
+        "affectedObjectCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "AffectedEntities",
+          "displayName": "AffectedObjectCount",
           "required": false,
           "typeClasses": []
         },
@@ -27,6 +27,15 @@
           "description": "",
           "displayName": "AppliedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -118,31 +127,40 @@
             }
           }
         },
-        "isReversible": {
+        "isApplied": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsReversible",
+          "displayName": "IsApplied",
+          "required": true,
+          "typeClasses": []
+        },
+        "migrationVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "MigrationVersion",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "migrationId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MigrationId",
-          "required": true,
-          "typeClasses": []
-        },
-        "migrationScript": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "MigrationScript",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +187,7 @@
     },
     "promote-artifact": {
       "apiName": "promote-artifact",
-      "description": "Marks a Har app artifact as deployable after all Kotodama form validations and migrations have passed.",
+      "description": "Promotes a built artifact to deployable status after passing all Kotodama gates.",
       "displayName": "Promote Artifact",
       "operations": [
         {
@@ -178,48 +196,30 @@
         }
       ],
       "parameters": {
-        "appSlug": {
+        "artifactVersion": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AppSlug",
+          "displayName": "ArtifactVersion",
           "required": true,
           "typeClasses": []
         },
-        "artifactId": {
+        "buildStatus": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ArtifactId",
+          "displayName": "BuildStatus",
           "required": true,
           "typeClasses": []
         },
-        "buildVersion": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BuildVersion",
-          "required": true,
-          "typeClasses": []
-        },
-        "bundleSizeBytes": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "BundleSizeBytes",
-          "required": false,
-          "typeClasses": []
-        },
-        "compiledAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CompiledAt",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -318,6 +318,33 @@
           },
           "description": "",
           "displayName": "IsDeployable",
+          "required": true,
+          "typeClasses": []
+        },
+        "lastBuildTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastBuildTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -345,7 +372,7 @@
     },
     "register-source-file": {
       "apiName": "register-source-file",
-      "description": "Registers a new ClojureScript source file into the ontology with parsed namespace and metadata.",
+      "description": "Registers a new ClojureScript source file into the Har ontology.",
       "displayName": "Register Source File",
       "operations": [
         {
@@ -354,6 +381,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -452,12 +488,21 @@
             }
           }
         },
-        "lastModifiedAt": {
+        "language": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Language",
+          "required": true,
+          "typeClasses": []
+        },
+        "lastModified": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastModifiedAt",
+          "displayName": "LastModified",
           "required": false,
           "typeClasses": []
         },
@@ -467,25 +512,25 @@
           },
           "description": "",
           "displayName": "LineCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "namespace": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Namespace",
-          "required": true,
-          "typeClasses": []
-        },
-        "sourceId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SourceId",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -512,7 +557,7 @@
     },
     "trigger-build-pipeline": {
       "apiName": "trigger-build-pipeline",
-      "description": "Initiates a new shadow-cljs build pipeline run for the specified Har application artifact.",
+      "description": "Initiates a new CI/CD build pipeline run for the Har application.",
       "displayName": "Trigger Build Pipeline",
       "operations": [
         {
@@ -521,12 +566,12 @@
         }
       ],
       "parameters": {
-        "completedAt": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CompletedAt",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -536,6 +581,15 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "durationSeconds": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "DurationSeconds",
           "required": true,
           "typeClasses": []
         },
@@ -583,15 +637,6 @@
               }
             }
           }
-        },
-        "exitCode": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "ExitCode",
-          "required": false,
-          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -628,12 +673,39 @@
             }
           }
         },
-        "runId": {
+        "isSuccessful": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsSuccessful",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RunId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "runNumber": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RunNumber",
           "required": true,
           "typeClasses": []
         },
@@ -643,25 +715,7 @@
           },
           "description": "",
           "displayName": "StartedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "status": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Status",
           "required": false,
-          "typeClasses": []
-        },
-        "triggeredBy": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TriggeredBy",
-          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -688,8 +742,8 @@
     },
     "validate-kotodama-form": {
       "apiName": "validate-kotodama-form",
-      "description": "Runs Kotodama S-form validation against a Har app artifact and updates the validation status.",
-      "displayName": "Validate Kotodama S-Form",
+      "description": "Runs validation checks against a Kotodama S-form specification.",
+      "displayName": "Validate Kotodama Form",
       "operations": [
         {
           "objectTypeApiName": "KotodamaForm",
@@ -697,6 +751,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -751,21 +814,12 @@
             }
           }
         },
-        "formId": {
+        "formDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "FormId",
-          "required": true,
-          "typeClasses": []
-        },
-        "formName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "FormName",
+          "displayName": "FormDigest",
           "required": true,
           "typeClasses": []
         },
@@ -810,25 +864,34 @@
           },
           "description": "",
           "displayName": "IsValidated",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "lastValidatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastValidatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "schemaVersion": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SchemaVersion",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "ruleCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RuleCount",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -848,6 +911,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "validationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ValidationTimestamp",
+          "required": true,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.validate-kotodama-form",
@@ -856,117 +928,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-har under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "BuildPipelineRun": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -975,10 +1039,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "producedArtifacts",
+          "apiName": "artifact",
           "cardinality": "MANY",
-          "displayName": "producedArtifacts",
-          "linkTypeRid": "ri.BuildPipelineRun.produces-artifact.HarAppArtifact",
+          "displayName": "artifact",
+          "linkTypeRid": "ri.BuildPipelineRun.pipeline-run-produces-artifact.HarAppArtifact",
           "objectTypeApiName": "HarAppArtifact",
           "status": "ACTIVE"
         }
@@ -987,7 +1051,7 @@
         "aliases": [],
         "apiName": "BuildPipelineRun",
         "datasources": [],
-        "description": "A single execution of the shadow-cljs build process for a Har application.",
+        "description": "A single execution of the CI/CD build pipeline for the Har application.",
         "displayName": "Build Pipeline Run",
         "icon": {
           "color": "#2D72D2",
@@ -997,12 +1061,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "completedAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CompletedAt",
-            "rid": "ri.BuildPipelineRun.completedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BuildPipelineRun.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1015,6 +1079,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.BuildPipelineRun.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "durationSeconds": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "DurationSeconds",
+            "rid": "ri.BuildPipelineRun.durationSeconds",
             "status": {
               "type": "active"
             },
@@ -1057,18 +1133,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "exitCode": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "ExitCode",
-            "rid": "ri.BuildPipelineRun.exitCode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1081,12 +1145,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runId": {
+          "isSuccessful": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsSuccessful",
+            "rid": "ri.BuildPipelineRun.isSuccessful",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RunId",
-            "rid": "ri.BuildPipelineRun.runId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BuildPipelineRun.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BuildPipelineRun.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "runNumber": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RunNumber",
+            "rid": "ri.BuildPipelineRun.runNumber",
             "status": {
               "type": "active"
             },
@@ -1099,30 +1199,6 @@
             },
             "displayName": "StartedAt",
             "rid": "ri.BuildPipelineRun.startedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "status": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Status",
-            "rid": "ri.BuildPipelineRun.status",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "triggeredBy": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TriggeredBy",
-            "rid": "ri.BuildPipelineRun.triggeredBy",
             "status": {
               "type": "active"
             },
@@ -1163,7 +1239,7 @@
     "ClojureScriptSource": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1172,12 +1248,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "containingArtifact",
-          "cardinality": "ONE",
-          "displayName": "containingArtifact",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.HarAppArtifact.contains-source.ClojureScriptSource",
+          "apiName": "artifact",
+          "cardinality": "MANY",
+          "displayName": "artifact",
+          "linkTypeRid": "ri.ClojureScriptSource.source-file-contributes-to-artifact.HarAppArtifact",
           "objectTypeApiName": "HarAppArtifact",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "manifestedFiles",
+          "cardinality": "ONE",
+          "displayName": "manifestedFiles",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ProjectManifest.manifest-contains-source-file.ClojureScriptSource",
+          "objectTypeApiName": "ProjectManifest",
           "status": "ACTIVE"
         }
       ],
@@ -1185,7 +1269,7 @@
         "aliases": [],
         "apiName": "ClojureScriptSource",
         "datasources": [],
-        "description": "A source file or module within the ClojureScript application view.",
+        "description": "A source file tracked in the Har app repository used for ClojureScript compilation.",
         "displayName": "ClojureScript Source",
         "icon": {
           "color": "#2D72D2",
@@ -1195,6 +1279,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ClojureScriptSource.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1267,12 +1363,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastModifiedAt": {
+          "language": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Language",
+            "rid": "ri.ClojureScriptSource.language",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastModified": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastModifiedAt",
-            "rid": "ri.ClojureScriptSource.lastModifiedAt",
+            "displayName": "LastModified",
+            "rid": "ri.ClojureScriptSource.lastModified",
             "status": {
               "type": "active"
             },
@@ -1291,24 +1399,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "namespace": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Namespace",
-            "rid": "ri.ClojureScriptSource.namespace",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ClojureScriptSource.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceId",
-            "rid": "ri.ClojureScriptSource.sourceId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ClojureScriptSource.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1349,7 +1457,7 @@
     "HarAppArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1358,44 +1466,48 @@
       },
       "linkTypes": [
         {
-          "apiName": "producingRuns",
+          "apiName": "sourceFiles",
           "cardinality": "ONE",
-          "displayName": "producingRuns",
+          "displayName": "sourceFiles",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.BuildPipelineRun.produces-artifact.HarAppArtifact",
+          "linkTypeRid": "ri.ClojureScriptSource.source-file-contributes-to-artifact.HarAppArtifact",
+          "objectTypeApiName": "ClojureScriptSource",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "pipelineRuns",
+          "cardinality": "ONE",
+          "displayName": "pipelineRuns",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.BuildPipelineRun.pipeline-run-produces-artifact.HarAppArtifact",
           "objectTypeApiName": "BuildPipelineRun",
           "status": "ACTIVE"
         },
         {
           "apiName": "governingForms",
-          "cardinality": "MANY",
+          "cardinality": "ONE",
           "displayName": "governingForms",
-          "linkTypeRid": "ri.HarAppArtifact.governed-by-form.KotodamaForm",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KotodamaForm.kotodama-form-governs-artifact.HarAppArtifact",
           "objectTypeApiName": "KotodamaForm",
           "status": "ACTIVE"
         },
         {
-          "apiName": "sourceFiles",
-          "cardinality": "MANY",
-          "displayName": "sourceFiles",
-          "linkTypeRid": "ri.HarAppArtifact.contains-source.ClojureScriptSource",
-          "objectTypeApiName": "ClojureScriptSource",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.har-app-otonami-to-repository-anchor.HarAppArtifact",
+          "objectTypeApiName": "gov.RepositoryAnchor",
           "status": "ACTIVE"
         },
         {
-          "apiName": "migrationRecords",
-          "cardinality": "MANY",
-          "displayName": "migrationRecords",
-          "linkTypeRid": "ri.HarAppArtifact.migrated-by.MigrationRecord",
-          "objectTypeApiName": "MigrationRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "manifestedArtifacts",
-          "cardinality": "MANY",
-          "displayName": "manifestedArtifacts",
-          "linkTypeRid": "ri.HarAppArtifact.declared-in-manifest.ProjectManifest",
-          "objectTypeApiName": "ProjectManifest",
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.har-app-otonami-to-canonical-parent.HarAppArtifact",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1413,60 +1525,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "appSlug": {
+          "artifactVersion": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AppSlug",
-            "rid": "ri.HarAppArtifact.appSlug",
+            "displayName": "ArtifactVersion",
+            "rid": "ri.HarAppArtifact.artifactVersion",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "artifactId": {
+          "buildStatus": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ArtifactId",
-            "rid": "ri.HarAppArtifact.artifactId",
+            "displayName": "BuildStatus",
+            "rid": "ri.HarAppArtifact.buildStatus",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "buildVersion": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BuildVersion",
-            "rid": "ri.HarAppArtifact.buildVersion",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "bundleSizeBytes": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "BundleSizeBytes",
-            "rid": "ri.HarAppArtifact.bundleSizeBytes",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "compiledAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CompiledAt",
-            "rid": "ri.HarAppArtifact.compiledAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.HarAppArtifact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1545,6 +1633,42 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "lastBuildTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastBuildTimestamp",
+            "rid": "ri.HarAppArtifact.lastBuildTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.HarAppArtifact.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.HarAppArtifact.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1579,7 +1703,7 @@
     "KotodamaForm": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1588,11 +1712,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "governedArtifacts",
-          "cardinality": "ONE",
-          "displayName": "governedArtifacts",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.HarAppArtifact.governed-by-form.KotodamaForm",
+          "apiName": "artifact",
+          "cardinality": "MANY",
+          "displayName": "artifact",
+          "linkTypeRid": "ri.KotodamaForm.kotodama-form-governs-artifact.HarAppArtifact",
           "objectTypeApiName": "HarAppArtifact",
           "status": "ACTIVE"
         }
@@ -1601,7 +1724,7 @@
         "aliases": [],
         "apiName": "KotodamaForm",
         "datasources": [],
-        "description": "A Kotodama S-form specification governing the structure and invariants of a Har application artifact.",
+        "description": "A Kotodama S-form specification governing ontology admission and validation rules.",
         "displayName": "Kotodama S-Form",
         "icon": {
           "color": "#2D72D2",
@@ -1611,6 +1734,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotodamaForm.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1659,24 +1794,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "formId": {
+          "formDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "FormId",
-            "rid": "ri.KotodamaForm.formId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "formName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "FormName",
-            "rid": "ri.KotodamaForm.formName",
+            "displayName": "FormDigest",
+            "rid": "ri.KotodamaForm.formDigest",
             "status": {
               "type": "active"
             },
@@ -1707,24 +1830,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastValidatedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastValidatedAt",
-            "rid": "ri.KotodamaForm.lastValidatedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotodamaForm.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "schemaVersion": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SchemaVersion",
-            "rid": "ri.KotodamaForm.schemaVersion",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotodamaForm.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ruleCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RuleCount",
+            "rid": "ri.KotodamaForm.ruleCount",
             "status": {
               "type": "active"
             },
@@ -1754,6 +1889,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "validationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ValidationTimestamp",
+            "rid": "ri.KotodamaForm.validationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.KotodamaForm",
@@ -1765,7 +1912,7 @@
     "MigrationRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1774,12 +1921,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "migratedArtifact",
-          "cardinality": "ONE",
-          "displayName": "migratedArtifact",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.HarAppArtifact.migrated-by.MigrationRecord",
-          "objectTypeApiName": "HarAppArtifact",
+          "apiName": "manifest",
+          "cardinality": "MANY",
+          "displayName": "manifest",
+          "linkTypeRid": "ri.MigrationRecord.migration-affects-manifest.ProjectManifest",
+          "objectTypeApiName": "ProjectManifest",
           "status": "ACTIVE"
         }
       ],
@@ -1787,7 +1933,7 @@
         "aliases": [],
         "apiName": "MigrationRecord",
         "datasources": [],
-        "description": "A record of a schema or data migration applied to a Har application artifact.",
+        "description": "A record of a schema or data migration applied to the Har ontology.",
         "displayName": "Migration Record",
         "icon": {
           "color": "#2D72D2",
@@ -1797,12 +1943,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "affectedEntities": {
+          "affectedObjectCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "AffectedEntities",
-            "rid": "ri.MigrationRecord.affectedEntities",
+            "displayName": "AffectedObjectCount",
+            "rid": "ri.MigrationRecord.affectedObjectCount",
             "status": {
               "type": "active"
             },
@@ -1815,6 +1961,18 @@
             },
             "displayName": "AppliedAt",
             "rid": "ri.MigrationRecord.appliedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MigrationRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1881,36 +2039,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isReversible": {
+          "isApplied": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsReversible",
-            "rid": "ri.MigrationRecord.isReversible",
+            "displayName": "IsApplied",
+            "rid": "ri.MigrationRecord.isApplied",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "migrationId": {
+          "migrationVersion": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MigrationId",
-            "rid": "ri.MigrationRecord.migrationId",
+            "displayName": "MigrationVersion",
+            "rid": "ri.MigrationRecord.migrationVersion",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "migrationScript": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MigrationScript",
-            "rid": "ri.MigrationRecord.migrationScript",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MigrationRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MigrationRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1951,7 +2121,7 @@
     "ProjectManifest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1960,12 +2130,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "declaringManifest",
+          "apiName": "migrations",
           "cardinality": "ONE",
-          "displayName": "declaringManifest",
+          "displayName": "migrations",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.HarAppArtifact.declared-in-manifest.ProjectManifest",
-          "objectTypeApiName": "HarAppArtifact",
+          "linkTypeRid": "ri.MigrationRecord.migration-affects-manifest.ProjectManifest",
+          "objectTypeApiName": "MigrationRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "sourceFile",
+          "cardinality": "MANY",
+          "displayName": "sourceFile",
+          "linkTypeRid": "ri.ProjectManifest.manifest-contains-source-file.ClojureScriptSource",
+          "objectTypeApiName": "ClojureScriptSource",
           "status": "ACTIVE"
         }
       ],
@@ -1973,7 +2151,7 @@
         "aliases": [],
         "apiName": "ProjectManifest",
         "datasources": [],
-        "description": "The top-level PROJECT.jsonld manifest describing the Har application project structure and metadata.",
+        "description": "Top-level project metadata manifest (PROJECT.jsonld) governing the Har application.",
         "displayName": "Project Manifest",
         "icon": {
           "color": "#2D72D2",
@@ -1983,12 +2161,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "category": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Category",
-            "rid": "ri.ProjectManifest.category",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ProjectManifest.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2055,12 +2233,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "manifestId": {
+          "isActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsActive",
+            "rid": "ri.ProjectManifest.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ManifestId",
-            "rid": "ri.ProjectManifest.manifestId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ProjectManifest.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -2073,6 +2263,18 @@
             },
             "displayName": "ProjectName",
             "rid": "ri.ProjectManifest.projectName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ProjectManifest.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2121,54 +2323,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "harAppOtonamiGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "harAppOtonamiGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.har-app-otonami-to-repository-anchor.HarAppArtifact",
+          "objectTypeApiName": "HarAppArtifact",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "harAppOtonamiDomainItems",
+          "cardinality": "MANY",
+          "displayName": "harAppOtonamiDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.har-app-otonami-to-canonical-parent.HarAppArtifact",
+          "objectTypeApiName": "HarAppArtifact",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiHar",
-    "description": "Models the lifecycle of ClojureScript-based Har application artifacts, their build pipelines, and Kotodama S-form governance within the Itonami platform.",
-    "displayName": "Har App Lifecycle Ontology",
+    "description": "Governed ontology for the Itonami Har application build, migration, and Kotodama S-form artifact lifecycle.",
+    "displayName": "Har App Otonami Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-har-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

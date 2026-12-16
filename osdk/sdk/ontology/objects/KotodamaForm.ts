@@ -17,24 +17,32 @@ import type {
 
 export namespace KotodamaForm {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'formId'
-    | 'formName'
+    | 'formDigest'
     | 'governanceStatus'
     | 'isValidated'
-    | 'lastValidatedAt'
-    | 'schemaVersion'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'ruleCount'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'validationTimestamp';
 
   export interface Links {
-    readonly governedArtifacts: $SingleLinkAccessor<HarAppArtifact>;
+    readonly artifact: HarAppArtifact.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,15 +70,9 @@ export namespace KotodamaForm {
     /**
      *   property status: active
      *
-     *   display name: 'FormId'
+     *   display name: 'FormDigest'
      */
-    readonly formId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'FormName'
-     */
-    readonly formName: $PropType['string'] | undefined;
+    readonly formDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +88,21 @@ export namespace KotodamaForm {
     /**
      *   property status: active
      *
-     *   display name: 'LastValidatedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastValidatedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SchemaVersion'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly schemaVersion: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RuleCount'
+     */
+    readonly ruleCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +115,12 @@ export namespace KotodamaForm {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationTimestamp'
+     */
+    readonly validationTimestamp: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +151,7 @@ export interface KotodamaForm extends $ObjectTypeDefinition {
     strictProps: KotodamaForm.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotodamaForm';
-    description: 'A Kotodama S-form specification governing the structure and invariants of a Har application artifact.';
+    description: 'A Kotodama S-form specification governing ontology admission and validation rules.';
     displayName: 'Kotodama S-Form';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,24 @@ export interface KotodamaForm extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedArtifacts: $ObjectMetadata.Link<HarAppArtifact, false>;
+      artifact: $ObjectMetadata.Link<HarAppArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,15 +205,9 @@ export interface KotodamaForm extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FormId'
+       *   display name: 'FormDigest'
        */
-      formId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'FormName'
-       */
-      formName: $PropertyDef<'string', 'nullable', 'single'>;
+      formDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +223,21 @@ export interface KotodamaForm extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastValidatedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastValidatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SchemaVersion'
+       *   display name: 'RepositoryAnchorId'
        */
-      schemaVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RuleCount'
+       */
+      ruleCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +250,12 @@ export interface KotodamaForm extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationTimestamp'
+       */
+      validationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.KotodamaForm';
     status: 'ACTIVE';

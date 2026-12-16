@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { HarAppArtifact } from './HarAppArtifact.js';
+import type { MigrationRecord } from './MigrationRecord.js';
+import type { ClojureScriptSource } from './ClojureScriptSource.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +18,32 @@ import type {
 
 export namespace ProjectManifest {
   export type PropertyKeys =
-    | 'category'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'manifestId'
+    | 'isActive'
+    | 'ontologyVerificationState'
     | 'projectName'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'waveNumber';
 
   export interface Links {
-    readonly declaringManifest: $SingleLinkAccessor<HarAppArtifact>;
+    readonly migrations: $SingleLinkAccessor<MigrationRecord>;
+    readonly sourceFile: ClojureScriptSource.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Category'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly category: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,15 +77,27 @@ export namespace ProjectManifest {
     /**
      *   property status: active
      *
-     *   display name: 'ManifestId'
+     *   display name: 'IsActive'
      */
-    readonly manifestId: $PropType['string'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ProjectName'
      */
     readonly projectName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +146,7 @@ export interface ProjectManifest extends $ObjectTypeDefinition {
     strictProps: ProjectManifest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ProjectManifest';
-    description: 'The top-level PROJECT.jsonld manifest describing the Har application project structure and metadata.';
+    description: 'Top-level project metadata manifest (PROJECT.jsonld) governing the Har application.';
     displayName: 'Project Manifest';
     icon: {
       type: 'blueprint';
@@ -139,13 +155,14 @@ export interface ProjectManifest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      declaringManifest: $ObjectMetadata.Link<HarAppArtifact, false>;
+      migrations: $ObjectMetadata.Link<MigrationRecord, false>;
+      sourceFile: $ObjectMetadata.Link<ClojureScriptSource, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +171,9 @@ export interface ProjectManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Category'
+       *   display name: 'CanonicalTargetId'
        */
-      category: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,15 +207,27 @@ export interface ProjectManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ManifestId'
+       *   display name: 'IsActive'
        */
-      manifestId: $PropertyDef<'string', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ProjectName'
        */
       projectName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

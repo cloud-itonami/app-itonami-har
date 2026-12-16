@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.harapplifecycle.ontology
+(ontology cloud.itonami.harappotonami.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-har")
-  (:iri-base "https://itonami.cloud/ns/har-app-lifecycle#")
+  (:iri-base "https://itonami.cloud/ns/har-app-otonami#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :har-app-lifecycle/HarAppArtifact
+  (class :har-app-otonami/HarAppArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:har-app-lifecycle/DomainGovernedArtifact])
-    (:primary-key :har-app-lifecycle/entityId)
-    (:required [:har-app-lifecycle/entityId :har-app-lifecycle/artifactId :har-app-lifecycle/appSlug :har-app-lifecycle/buildVersion :har-app-lifecycle/compiledAt :har-app-lifecycle/isDeployable :har-app-lifecycle/bundleSizeBytes])
-    (:invariant "Every HarAppArtifact must be governed by at least one KotodamaForm with isValidated set to true before promotion.")
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :har-app-otonami/entityId)
+    (:required [:har-app-otonami/entityId :har-app-otonami/artifactVersion :har-app-otonami/buildStatus :har-app-otonami/isDeployable :har-app-otonami/lastBuildTimestamp])
+    (:invariant "An artifact may only be promoted when its KotodamaForm validationTimestamp is more recent than its lastBuildTimestamp.")
     (:meaning "governance"))
 
-  (class :har-app-lifecycle/BuildPipelineRun
+  (class :har-app-otonami/ClojureScriptSource
     (:extends [:kotoba/Resource])
-    (:implements [:har-app-lifecycle/DomainGovernedArtifact])
-    (:primary-key :har-app-lifecycle/entityId)
-    (:required [:har-app-lifecycle/entityId :har-app-lifecycle/runId :har-app-lifecycle/triggeredBy :har-app-lifecycle/startedAt :har-app-lifecycle/completedAt :har-app-lifecycle/status :har-app-lifecycle/exitCode])
-    (:invariant "Every HarAppArtifact must have exactly one BuildPipelineRun with status 'succeeded' linked via producesArtifact.")
-    (:meaning "provenance"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :har-app-otonami/entityId)
+    (:required [:har-app-otonami/entityId :har-app-otonami/filePath :har-app-otonami/language :har-app-otonami/lineCount :har-app-otonami/lastModified])
+    (:invariant "Every HarAppArtifact must trace back to at least one ClojureScriptSource through the sourceFileContributesToArtifact link.")
+    (:meaning "lineage"))
 
-  (class :har-app-lifecycle/KotodamaForm
+  (class :har-app-otonami/BuildPipelineRun
     (:extends [:kotoba/Resource])
-    (:implements [:har-app-lifecycle/DomainGovernedArtifact])
-    (:primary-key :har-app-lifecycle/entityId)
-    (:required [:har-app-lifecycle/entityId :har-app-lifecycle/formId :har-app-lifecycle/formName :har-app-lifecycle/schemaVersion :har-app-lifecycle/isValidated :har-app-lifecycle/lastValidatedAt])
-    (:invariant "If a MigrationRecord has isReversible set to false, no subsequent MigrationRecord may reference it as a rollback target.")
-    (:meaning "safety"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :har-app-otonami/entityId)
+    (:required [:har-app-otonami/entityId :har-app-otonami/runNumber :har-app-otonami/durationSeconds :har-app-otonami/isSuccessful :har-app-otonami/startedAt])
+    (:invariant "A MigrationRecord with isApplied=true must not be re-applied; affectedObjectCount must equal zero on re-execution.")
+    (:meaning "integrity"))
 
-  (class :har-app-lifecycle/MigrationRecord
+  (class :har-app-otonami/MigrationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:har-app-lifecycle/DomainGovernedArtifact])
-    (:primary-key :har-app-lifecycle/entityId)
-    (:required [:har-app-lifecycle/entityId :har-app-lifecycle/migrationId :har-app-lifecycle/migrationScript :har-app-lifecycle/appliedAt :har-app-lifecycle/isReversible :har-app-lifecycle/affectedEntities])
-    (:invariant "Every ClojureScriptSource must declare a namespace that matches the appview path structure defined in the KotodamaForm.")
-    (:meaning "structural"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :har-app-otonami/entityId)
+    (:required [:har-app-otonami/entityId :har-app-otonami/migrationVersion :har-app-otonami/isApplied :har-app-otonami/appliedAt :har-app-otonami/affectedObjectCount])
+    (:invariant "BuildPipelineRun runNumber values must be strictly monotonically increasing per ProjectManifest.")
+    (:meaning "ordering"))
 
-  (class :har-app-lifecycle/ProjectManifest
+  (class :har-app-otonami/ProjectManifest
     (:extends [:kotoba/Resource])
-    (:implements [:har-app-lifecycle/DomainGovernedArtifact])
-    (:primary-key :har-app-lifecycle/entityId)
-    (:required [:har-app-lifecycle/entityId :har-app-lifecycle/manifestId :har-app-lifecycle/projectName :har-app-lifecycle/waveNumber :har-app-lifecycle/category])
-    (:invariant "The waveNumber on a ProjectManifest must be monotonically increasing across all linked HarAppArtifacts.")
-    (:meaning "lifecycle"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :har-app-otonami/entityId)
+    (:required [:har-app-otonami/entityId :har-app-otonami/projectName :har-app-otonami/waveNumber :har-app-otonami/isActive])
+    (:invariant "A KotodamaForm formDigest must match the SHA-256 of the canonical kotodama.jsonld at the time of artifact promotion.")
+    (:meaning "admission"))
 
-  (class :har-app-lifecycle/ClojureScriptSource
+  (class :har-app-otonami/KotodamaForm
     (:extends [:kotoba/Resource])
-    (:implements [:har-app-lifecycle/DomainGovernedArtifact])
-    (:primary-key :har-app-lifecycle/entityId)
-    (:required [:har-app-lifecycle/entityId :har-app-lifecycle/sourceId :har-app-lifecycle/filePath :har-app-lifecycle/namespace :har-app-lifecycle/lineCount :har-app-lifecycle/lastModifiedAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :har-app-otonami/entityId)
+    (:required [:har-app-otonami/entityId :har-app-otonami/formDigest :har-app-otonami/isValidated :har-app-otonami/validationTimestamp :har-app-otonami/ruleCount])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A source file or module within the ClojureScript application view."))
+    (:meaning "A Kotodama S-form specification governing ontology admission and validation rules."))
 
-  (relation :har-app-lifecycle/producesArtifact
-    (:from :har-app-lifecycle/BuildPipelineRun)
-    (:to :har-app-lifecycle/HarAppArtifact)
-    (:foreign-key :har-app-lifecycle/entityId))
+  (relation :har-app-otonami/sourceFileContributesToArtifact
+    (:from :har-app-otonami/ClojureScriptSource)
+    (:to :har-app-otonami/HarAppArtifact)
+    (:foreign-key :har-app-otonami/entityId))
 
-  (relation :har-app-lifecycle/governedByForm
-    (:from :har-app-lifecycle/HarAppArtifact)
-    (:to :har-app-lifecycle/KotodamaForm)
-    (:foreign-key :har-app-lifecycle/entityId))
+  (relation :har-app-otonami/pipelineRunProducesArtifact
+    (:from :har-app-otonami/BuildPipelineRun)
+    (:to :har-app-otonami/HarAppArtifact)
+    (:foreign-key :har-app-otonami/entityId))
 
-  (relation :har-app-lifecycle/containsSource
-    (:from :har-app-lifecycle/HarAppArtifact)
-    (:to :har-app-lifecycle/ClojureScriptSource)
-    (:foreign-key :har-app-lifecycle/entityId))
+  (relation :har-app-otonami/migrationAffectsManifest
+    (:from :har-app-otonami/MigrationRecord)
+    (:to :har-app-otonami/ProjectManifest)
+    (:foreign-key :har-app-otonami/entityId))
 
-  (relation :har-app-lifecycle/migratedBy
-    (:from :har-app-lifecycle/HarAppArtifact)
-    (:to :har-app-lifecycle/MigrationRecord)
-    (:foreign-key :har-app-lifecycle/entityId))
+  (relation :har-app-otonami/kotodamaFormGovernsArtifact
+    (:from :har-app-otonami/KotodamaForm)
+    (:to :har-app-otonami/HarAppArtifact)
+    (:foreign-key :har-app-otonami/entityId))
 
-  (relation :har-app-lifecycle/declaredInManifest
-    (:from :har-app-lifecycle/HarAppArtifact)
-    (:to :har-app-lifecycle/ProjectManifest)
-    (:foreign-key :har-app-lifecycle/entityId))
+  (relation :har-app-otonami/manifestContainsSourceFile
+    (:from :har-app-otonami/ProjectManifest)
+    (:to :har-app-otonami/ClojureScriptSource)
+    (:foreign-key :har-app-otonami/entityId))
 
-  (action :har-app-lifecycle/trigger-build-pipeline
-    (:target :har-app-lifecycle/BuildPipelineRun)
+  (cross-relation :har-app-otonami/harAppOtonamiToRepositoryAnchor
+    (:from :har-app-otonami/HarAppArtifact)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :har-app-otonami/repositoryAnchorId))
+
+  (cross-relation :har-app-otonami/harAppOtonamiToCanonicalParent
+    (:from :har-app-otonami/HarAppArtifact)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :har-app-otonami/canonicalTargetId))
+
+  (action :har-app-otonami/register-source-file
+    (:target :har-app-otonami/ClojureScriptSource)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates a new shadow-cljs build pipeline run for the specified Har application artifact."))
+    (:meaning "Registers a new ClojureScript source file into the Har ontology."))
 
-  (action :har-app-lifecycle/validate-kotodama-form
-    (:target :har-app-lifecycle/KotodamaForm)
+  (action :har-app-otonami/trigger-build-pipeline
+    (:target :har-app-otonami/BuildPipelineRun)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs Kotodama S-form validation against a Har app artifact and updates the validation status."))
+    (:meaning "Initiates a new CI/CD build pipeline run for the Har application."))
 
-  (action :har-app-lifecycle/apply-migration
-    (:target :har-app-lifecycle/MigrationRecord)
+  (action :har-app-otonami/apply-migration
+    (:target :har-app-otonami/MigrationRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Executes a migration.edn script against the target Har app artifact and records the outcome."))
+    (:meaning "Applies a schema or data migration to the Har ontology."))
 
-  (action :har-app-lifecycle/promote-artifact
-    (:target :har-app-lifecycle/HarAppArtifact)
+  (action :har-app-otonami/promote-artifact
+    (:target :har-app-otonami/HarAppArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a Har app artifact as deployable after all Kotodama form validations and migrations have passed."))
+    (:meaning "Promotes a built artifact to deployable status after passing all Kotodama gates."))
 
-  (action :har-app-lifecycle/register-source-file
-    (:target :har-app-lifecycle/ClojureScriptSource)
+  (action :har-app-otonami/validate-kotodama-form
+    (:target :har-app-otonami/KotodamaForm)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new ClojureScript source file into the ontology with parsed namespace and metadata."))
+    (:meaning "Runs validation checks against a Kotodama S-form specification."))
 
 )
