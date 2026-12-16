@@ -1,11 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { ClojureScriptSource } from './ClojureScriptSource.js';
 import type { BuildPipelineRun } from './BuildPipelineRun.js';
 import type { KotodamaForm } from './KotodamaForm.js';
-import type { ClojureScriptSource } from './ClojureScriptSource.js';
-import type { MigrationRecord } from './MigrationRecord.js';
-import type { ProjectManifest } from './ProjectManifest.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -21,59 +21,48 @@ import type {
 
 export namespace HarAppArtifact {
   export type PropertyKeys =
-    | 'appSlug'
-    | 'artifactId'
-    | 'buildVersion'
-    | 'bundleSizeBytes'
-    | 'compiledAt'
+    | 'artifactVersion'
+    | 'buildStatus'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isDeployable'
+    | 'lastBuildTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governingForms: KotodamaForm.ObjectSet;
-    readonly manifestedArtifacts: ProjectManifest.ObjectSet;
-    readonly migrationRecords: MigrationRecord.ObjectSet;
-    readonly producingRuns: $SingleLinkAccessor<BuildPipelineRun>;
-    readonly sourceFiles: ClojureScriptSource.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly governingForms: $SingleLinkAccessor<KotodamaForm>;
+    readonly pipelineRuns: $SingleLinkAccessor<BuildPipelineRun>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly sourceFiles: $SingleLinkAccessor<ClojureScriptSource>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AppSlug'
+     *   display name: 'ArtifactVersion'
      */
-    readonly appSlug: $PropType['string'] | undefined;
+    readonly artifactVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactId'
+     *   display name: 'BuildStatus'
      */
-    readonly artifactId: $PropType['string'] | undefined;
+    readonly buildStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BuildVersion'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly buildVersion: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'BundleSizeBytes'
-     */
-    readonly bundleSizeBytes: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CompiledAt'
-     */
-    readonly compiledAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,6 +99,24 @@ export namespace HarAppArtifact {
      *   display name: 'IsDeployable'
      */
     readonly isDeployable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastBuildTimestamp'
+     */
+    readonly lastBuildTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -161,17 +168,17 @@ export interface HarAppArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingForms: $ObjectMetadata.Link<KotodamaForm, true>;
-      manifestedArtifacts: $ObjectMetadata.Link<ProjectManifest, true>;
-      migrationRecords: $ObjectMetadata.Link<MigrationRecord, true>;
-      producingRuns: $ObjectMetadata.Link<BuildPipelineRun, false>;
-      sourceFiles: $ObjectMetadata.Link<ClojureScriptSource, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      governingForms: $ObjectMetadata.Link<KotodamaForm, false>;
+      pipelineRuns: $ObjectMetadata.Link<BuildPipelineRun, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      sourceFiles: $ObjectMetadata.Link<ClojureScriptSource, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -180,33 +187,21 @@ export interface HarAppArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AppSlug'
+       *   display name: 'ArtifactVersion'
        */
-      appSlug: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactId'
+       *   display name: 'BuildStatus'
        */
-      artifactId: $PropertyDef<'string', 'nullable', 'single'>;
+      buildStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BuildVersion'
+       *   display name: 'CanonicalTargetId'
        */
-      buildVersion: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'BundleSizeBytes'
-       */
-      bundleSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CompiledAt'
-       */
-      compiledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -243,6 +238,24 @@ export interface HarAppArtifact extends $ObjectTypeDefinition {
        *   display name: 'IsDeployable'
        */
       isDeployable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastBuildTimestamp'
+       */
+      lastBuildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

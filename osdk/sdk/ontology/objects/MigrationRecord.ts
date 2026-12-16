@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { HarAppArtifact } from './HarAppArtifact.js';
+import type { ProjectManifest } from './ProjectManifest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +17,44 @@ import type {
 
 export namespace MigrationRecord {
   export type PropertyKeys =
-    | 'affectedEntities'
+    | 'affectedObjectCount'
     | 'appliedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isReversible'
-    | 'migrationId'
-    | 'migrationScript'
+    | 'isApplied'
+    | 'migrationVersion'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly migratedArtifact: $SingleLinkAccessor<HarAppArtifact>;
+    readonly manifest: ProjectManifest.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AffectedEntities'
+     *   display name: 'AffectedObjectCount'
      */
-    readonly affectedEntities: $PropType['integer'] | undefined;
+    readonly affectedObjectCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'AppliedAt'
      */
     readonly appliedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +88,27 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsReversible'
+     *   display name: 'IsApplied'
      */
-    readonly isReversible: $PropType['boolean'] | undefined;
+    readonly isApplied: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationId'
+     *   display name: 'MigrationVersion'
      */
-    readonly migrationId: $PropType['string'] | undefined;
+    readonly migrationVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationScript'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly migrationScript: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     strictProps: MigrationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MigrationRecord';
-    description: 'A record of a schema or data migration applied to a Har application artifact.';
+    description: 'A record of a schema or data migration applied to the Har ontology.';
     displayName: 'Migration Record';
     icon: {
       type: 'blueprint';
@@ -146,13 +160,13 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      migratedArtifact: $ObjectMetadata.Link<HarAppArtifact, false>;
+      manifest: $ObjectMetadata.Link<ProjectManifest, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +175,21 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AffectedEntities'
+       *   display name: 'AffectedObjectCount'
        */
-      affectedEntities: $PropertyDef<'integer', 'nullable', 'single'>;
+      affectedObjectCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'AppliedAt'
        */
       appliedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +223,27 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsReversible'
+       *   display name: 'IsApplied'
        */
-      isReversible: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isApplied: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationId'
+       *   display name: 'MigrationVersion'
        */
-      migrationId: $PropertyDef<'string', 'nullable', 'single'>;
+      migrationVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationScript'
+       *   display name: 'OntologyVerificationState'
        */
-      migrationScript: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

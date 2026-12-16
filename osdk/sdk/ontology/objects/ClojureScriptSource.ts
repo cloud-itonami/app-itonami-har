@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { HarAppArtifact } from './HarAppArtifact.js';
+import type { ProjectManifest } from './ProjectManifest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +18,33 @@ import type {
 
 export namespace ClojureScriptSource {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'filePath'
     | 'governanceStatus'
-    | 'lastModifiedAt'
+    | 'language'
+    | 'lastModified'
     | 'lineCount'
-    | 'namespace'
-    | 'sourceId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly containingArtifact: $SingleLinkAccessor<HarAppArtifact>;
+    readonly artifact: HarAppArtifact.ObjectSet;
+    readonly manifestedFiles: $SingleLinkAccessor<ProjectManifest>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,9 +84,15 @@ export namespace ClojureScriptSource {
     /**
      *   property status: active
      *
-     *   display name: 'LastModifiedAt'
+     *   display name: 'Language'
      */
-    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    readonly language: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastModified'
+     */
+    readonly lastModified: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +102,15 @@ export namespace ClojureScriptSource {
     /**
      *   property status: active
      *
-     *   display name: 'Namespace'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly namespace: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +153,7 @@ export interface ClojureScriptSource extends $ObjectTypeDefinition {
     strictProps: ClojureScriptSource.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ClojureScriptSource';
-    description: 'A source file or module within the ClojureScript application view.';
+    description: 'A source file tracked in the Har app repository used for ClojureScript compilation.';
     displayName: 'ClojureScript Source';
     icon: {
       type: 'blueprint';
@@ -146,18 +162,25 @@ export interface ClojureScriptSource extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      containingArtifact: $ObjectMetadata.Link<HarAppArtifact, false>;
+      artifact: $ObjectMetadata.Link<HarAppArtifact, true>;
+      manifestedFiles: $ObjectMetadata.Link<ProjectManifest, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +220,15 @@ export interface ClojureScriptSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastModifiedAt'
+       *   display name: 'Language'
        */
-      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      language: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastModified'
+       */
+      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +238,15 @@ export interface ClojureScriptSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Namespace'
+       *   display name: 'OntologyVerificationState'
        */
-      namespace: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceId'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

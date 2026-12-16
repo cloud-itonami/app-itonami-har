@@ -11,35 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    appSlug: {
-      displayName: 'AppSlug';
+    artifactVersion: {
+      displayName: 'ArtifactVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    artifactId: {
-      displayName: 'ArtifactId';
+    buildStatus: {
+      displayName: 'BuildStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    buildVersion: {
-      displayName: 'BuildVersion';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    bundleSizeBytes: {
-      displayName: 'BundleSizeBytes';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
-    };
-    compiledAt: {
-      displayName: 'CompiledAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -74,8 +62,26 @@ export namespace promoteArtifact {
     isDeployable: {
       displayName: 'IsDeployable';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
+    };
+    lastBuildTimestamp: {
+      displayName: 'LastBuildTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,18 +98,14 @@ export namespace promoteArtifact {
   };
 
   /**
-   * Marks a Har app artifact as deployable after all Kotodama form validations and migrations have passed.
+   * Promotes a built artifact to deployable status after passing all Kotodama gates.
    */
   export interface Params {
-    readonly appSlug: ActionParam.PrimitiveType<'string'>;
+    readonly artifactVersion: ActionParam.PrimitiveType<'string'>;
 
-    readonly artifactId: ActionParam.PrimitiveType<'string'>;
+    readonly buildStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly buildVersion: ActionParam.PrimitiveType<'string'>;
-
-    readonly bundleSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly compiledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -115,7 +117,13 @@ export namespace promoteArtifact {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDeployable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isDeployable: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly lastBuildTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace promoteArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a Har app artifact as deployable after all Kotodama form validations and migrations have passed.
+     * Promotes a built artifact to deployable status after passing all Kotodama gates.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteArtifact.Params,
@@ -140,30 +148,31 @@ export namespace promoteArtifact {
 }
 
 /**
- * Marks a Har app artifact as deployable after all Kotodama form validations and migrations have passed.
+ * Promotes a built artifact to deployable status after passing all Kotodama gates.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} appSlug
- * @param {ActionParam.PrimitiveType<"string">} artifactId
- * @param {ActionParam.PrimitiveType<"string">} buildVersion
- * @param {ActionParam.PrimitiveType<"integer">} [bundleSizeBytes]
- * @param {ActionParam.PrimitiveType<"timestamp">} [compiledAt]
+ * @param {ActionParam.PrimitiveType<"string">} artifactVersion
+ * @param {ActionParam.PrimitiveType<"string">} buildStatus
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDeployable]
+ * @param {ActionParam.PrimitiveType<"boolean">} isDeployable
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastBuildTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface promoteArtifact extends ActionDefinition<promoteArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteArtifact';
-    description: 'Marks a Har app artifact as deployable after all Kotodama form validations and migrations have passed.';
+    description: 'Promotes a built artifact to deployable status after passing all Kotodama gates.';
     displayName: 'Promote Artifact';
     modifiedEntities: {
       HarAppArtifact: {
